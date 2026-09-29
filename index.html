@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="VideoLedger is a training-free, index-and-revisit framework for long-horizon streaming video understanding.">
+  <meta name="keywords" content="VideoLedger, long video understanding, video memory, large multimodal models, streaming video, video question answering">
+  <meta name="theme-color" content="#0b1220">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="VideoLedger: Index-and-Revisit Memory for Long-Horizon Video Stream Understanding">
+  <meta property="og:description" content="A training-free, harness-friendly framework that indexes streaming video as timestamped Markdown and revisits source clips only when needed.">
+  <meta property="og:url" content="https://code-kunkun.github.io/VideoLedger/">
+  <meta property="og:image" content="https://code-kunkun.github.io/VideoLedger/static/images/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="VideoLedger">
+  <meta name="twitter:description" content="Index-and-revisit memory for long-horizon video stream understanding.">
+  <meta name="twitter:image" content="https://code-kunkun.github.io/VideoLedger/static/images/social-card.jpg">
+
+  <title>VideoLedger | Long-Horizon Video Stream Understanding</title>
+  <link rel="canonical" href="https://code-kunkun.github.io/VideoLedger/">
+  <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans:400,500,700|Noto+Sans:400,500,600,700|JetBrains+Mono:400,600" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/fontawesome.all.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  <script defer src="static/js/fontawesome.all.min.js"></script>
+  <script defer src="static/js/index.js"></script>
+</head>
+<body>
+  <header class="paper-hero" id="top">
+    <div class="hero-glow hero-glow-one"></div>
+    <div class="hero-glow hero-glow-two"></div>
+    <nav class="site-nav" aria-label="Primary navigation">
+      <div class="container is-max-desktop site-nav-inner">
+        <a class="site-brand" href="#top" aria-label="VideoLedger home">
+          <span class="brand-icon"><i></i><i></i><i></i></span>
+          <span>VideoLedger</span>
+        </a>
+        <div class="site-nav-links">
+          <a class="nav-link" href="#overview">Overview</a>
+          <a class="nav-link" href="#method">Method</a>
+          <a class="nav-link" href="#results">Results</a>
+          <a class="nav-link" href="#BibTeX">BibTeX</a>
+          <a class="nav-github" href="https://github.com/Code-kunkun/VideoLedger" target="_blank" rel="noopener" aria-label="VideoLedger on GitHub">
+            <i class="fab fa-github"></i>
+          </a>
+        </div>
+      </div>
+    </nav>
+    <div class="container is-max-desktop hero-content">
+      <div class="preprint-pill">Preprint</div>
+      <h1 class="publication-title">
+        <span class="title-mark">VideoLedger</span>
+        <span class="title-subline">Index-and-Revisit Memory for<br class="desktop-break"> Long-Horizon Video Stream Understanding</span>
+      </h1>
+
+      <div class="publication-authors">
+        <span class="author-block"><a href="https://code-kunkun.github.io/" target="_blank" rel="noopener">Yikun Liu</a><sup>1,*</sup></span>
+        <span class="author-block">Haicheng Wang<sup>2,*</sup></span>
+        <span class="author-block">Fan Zhang<sup>2</sup></span>
+        <span class="author-block">Zequn Yang<sup>1</sup></span>
+        <span class="author-block">Yuan Liu<sup>2</sup></span>
+        <span class="author-block">Zhongyin Zhao<sup>2</sup></span>
+        <span class="author-block">Le Tian<sup>2</sup></span>
+        <span class="author-block">Zhou Xiao<sup>2</sup></span>
+        <span class="author-block"><a href="https://sunarker.github.io/" target="_blank" rel="noopener">Jiangchao Yao</a><sup>1</sup></span>
+        <span class="author-block"><a href="https://cmic.sjtu.edu.cn/wangyanfeng/" target="_blank" rel="noopener">Yanfeng Wang</a><sup>1</sup></span>
+        <span class="author-block"><a href="https://weidixie.github.io/" target="_blank" rel="noopener">Weidi Xie</a><sup>1,†</sup></span>
+      </div>
+
+      <div class="affiliations">
+        <span><sup>1</sup> Shanghai Jiao Tong University</span>
+        <span><sup>2</sup> Tencent WeChat AI</span>
+      </div>
+      <div class="contribution-note"><sup>*</sup> Equal contribution &nbsp;&nbsp; <sup>†</sup> Corresponding author</div>
+
+      <div class="publication-links">
+        <a class="paper-button" href="static/pdfs/VideoLedger.pdf" target="_blank" rel="noopener">
+          <span class="icon"><i class="fas fa-file-pdf"></i></span>
+          <span>Paper</span>
+        </a>
+        <a class="paper-button" href="https://github.com/Code-kunkun/VideoLedger" target="_blank" rel="noopener">
+          <span class="icon"><i class="fab fa-github"></i></span>
+          <span>Code</span>
+        </a>
+      </div>
+      <p class="release-note">Code and evaluation logs will be released soon.</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="section teaser-section">
+      <div class="container is-max-desktop">
+        <figure class="paper-figure teaser-figure">
+          <img src="static/images/teaser.png" alt="VideoLedger motivation: searchable Markdown memory guides selective source-video revisiting.">
+          <figcaption>
+            <strong>The motivation of VideoLedger.</strong> Instead of relying on sparse samples or heavily engineered memory pipelines, VideoLedger stores a readable, timestamped Markdown index and selectively revisits the original video when fine-grained evidence is needed.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section abstract-section" id="overview">
+      <div class="container is-max-desktop narrow-container">
+        <div class="section-kicker">Overview</div>
+        <h2 class="section-title">A ledger for continuously growing visual history</h2>
+        <div class="abstract-copy">
+          <p>
+            Large multimodal models remain limited when reasoning over visual histories spanning hours, weeks, or months. Reprocessing the accumulated video for every question is increasingly impractical, while compact memory can discard details that later become decisive.
+          </p>
+          <p>
+            <strong>VideoLedger</strong> is a training-free framework built around an <em>index-and-revisit</em> paradigm. As each clip arrives, it appends timestamped visual narratives and audio transcripts to chronological Markdown timelines. At question time, an off-the-shelf LMM navigates the index with ordinary file operations and selectively revisits timestamp-linked source clips when textual records are insufficient.
+          </p>
+        </div>
+
+        <div class="idea-grid">
+          <article class="idea-card">
+            <div class="idea-index">01</div>
+            <h3>Stream-native memory</h3>
+            <p>New clips are indexed online as they arrive, while earlier memory remains immediately reusable as the observed history grows.</p>
+          </article>
+          <article class="idea-card">
+            <div class="idea-index">02</div>
+            <h3>Harness-friendly access</h3>
+            <p>The agent searches and reads plain Markdown with standard file operations—no learned retriever, embeddings, or graph traversal.</p>
+          </article>
+          <article class="idea-card">
+            <div class="idea-index">03</div>
+            <h3>Source-linked revisit</h3>
+            <p>Every record points back to its source interval, enabling targeted visual verification only when textual evidence is incomplete.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section method-section" id="method">
+      <div class="container is-max-desktop">
+        <div class="section-heading">
+          <div>
+            <div class="section-kicker">Method</div>
+            <h2 class="section-title">Index first. Revisit only when needed.</h2>
+          </div>
+          <p class="section-intro">VideoLedger separates long-range evidence navigation from fine-grained visual verification.</p>
+        </div>
+
+        <figure class="paper-figure">
+          <img src="static/images/method.png" alt="Overview of the VideoLedger streaming memory builder and question-answering agent.">
+          <figcaption>
+            <strong>Overview of VideoLedger.</strong> The streaming memory builder converts incoming clips into timestamped visual and speech timelines. The LMM then uses <span class="inline-action">LOOKUP</span>, <span class="inline-action">READ</span>, <span class="inline-action">REVISIT</span>, and <span class="inline-action">ANSWER</span> actions to acquire evidence adaptively.
+          </figcaption>
+        </figure>
+
+        <div class="pipeline">
+          <div class="pipeline-step">
+            <span class="step-number">1</span>
+            <div><strong>Observe</strong><small>Incoming 30-second clips</small></div>
+          </div>
+          <div class="pipeline-arrow">→</div>
+          <div class="pipeline-step">
+            <span class="step-number">2</span>
+            <div><strong>Index</strong><small>Visual + speech Markdown</small></div>
+          </div>
+          <div class="pipeline-arrow">→</div>
+          <div class="pipeline-step">
+            <span class="step-number">3</span>
+            <div><strong>Navigate</strong><small>Lookup + scoped reading</small></div>
+          </div>
+          <div class="pipeline-arrow">→</div>
+          <div class="pipeline-step">
+            <span class="step-number">4</span>
+            <div><strong>Verify</strong><small>Timestamp-guided revisit</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section results-section" id="results">
+      <div class="container is-max-desktop">
+        <div class="section-heading">
+          <div>
+            <div class="section-kicker">Results</div>
+            <h2 class="section-title">Strong across timescales and model families</h2>
+          </div>
+          <p class="section-intro">Evaluated on ten long-video QA benchmarks spanning hour-, week-, and month-scale histories.</p>
+        </div>
+
+        <div class="result-summary">
+          <div class="result-stat">
+            <strong>10</strong>
+            <span>benchmarks</span>
+          </div>
+          <div class="result-stat">
+            <strong>3</strong>
+            <span>LMM families</span>
+          </div>
+          <div class="result-stat wide">
+            <strong>Training-free</strong>
+            <span>plug-and-play reasoning framework</span>
+          </div>
+        </div>
+
+        <div class="benchmark-group">
+          <h3>Ultra-long &amp; robot-centric video QA</h3>
+          <p class="group-note">Accuracy with Gemini-3.1-Pro as the reasoning backbone.</p>
+          <div class="metric-grid metric-grid-five">
+            <div class="metric-card"><span>EgoLifeQA</span><strong>79.6</strong><small>7 days</small></div>
+            <div class="metric-card"><span>Ego-R1</span><strong>81.7</strong><small>7 days</small></div>
+            <div class="metric-card"><span>EgoMemReason</span><strong>49.0</strong><small>7 days</small></div>
+            <div class="metric-card"><span>MM-Lifelong</span><strong>43.3</strong><small>14 days</small></div>
+            <div class="metric-card"><span>M3-Bench-Robot</span><strong>63.1</strong><small>0.57 hours</small></div>
+          </div>
+        </div>
+
+        <div class="benchmark-group">
+          <h3>Hour-level long-video understanding</h3>
+          <p class="group-note">Accuracy with Gemini-3.1-Pro as the reasoning backbone.</p>
+          <div class="metric-grid">
+            <div class="metric-card"><span>VideoMME-L</span><strong>87.7</strong></div>
+            <div class="metric-card"><span>LVB-L</span><strong>81.9</strong></div>
+            <div class="metric-card"><span>ScaleLong</span><strong>75.2</strong></div>
+            <div class="metric-card"><span>VideoOdyssey-V</span><strong>82.3</strong></div>
+            <div class="metric-card"><span>VideoOdyssey-AV</span><strong>76.1</strong></div>
+            <div class="metric-card"><span>LVBench</span><strong>83.4</strong></div>
+          </div>
+        </div>
+
+        <div class="analysis-grid">
+          <article class="analysis-card">
+            <div class="analysis-label">Evidence ablation · MM-Lifelong</div>
+            <h3>Text finds it. Video verifies it.</h3>
+            <div class="ablation-row"><span>Visual timeline</span><strong>34.5</strong></div>
+            <div class="ablation-row"><span>+ Speech timeline</span><strong>38.2</strong></div>
+            <div class="ablation-row highlight"><span>+ Source revisit</span><strong>43.3</strong></div>
+          </article>
+          <article class="analysis-card">
+            <div class="analysis-label">Efficiency · VideoOdyssey-AV</div>
+            <h3>More accurate, less waiting.</h3>
+            <div class="comparison-columns">
+              <div><small>Uniform</small><strong>53.8</strong><span>109.7s</span></div>
+              <div class="preferred"><small>VideoLedger</small><strong>76.1</strong><span>65.2s</span></div>
+            </div>
+          </article>
+          <article class="analysis-card">
+            <div class="analysis-label">Temporal grounding · LVBench</div>
+            <h3>Evidence stays tied to time.</h3>
+            <div class="comparison-columns">
+              <div><small>WorldMM</small><strong>9.57</strong><span>tIoU</span></div>
+              <div class="preferred"><small>VideoLedger</small><strong>17.09</strong><span>tIoU</span></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section qualitative-section" id="example">
+      <div class="container is-max-desktop">
+        <div class="qualitative-layout">
+          <div class="qualitative-header">
+            <div class="section-kicker">Agent trace</div>
+            <h2 class="section-title">From broad lookup to exact visual evidence</h2>
+          </div>
+          <div class="qualitative-copy">
+            <p>
+              For a question asking about the exact content of an Instagram message, the agent first searches speech records and reads neighboring visual records. The text localizes the event but omits the on-screen wording, so VideoLedger revisits three timestamp-linked clips before answering.
+            </p>
+            <div class="trace-legend">
+              <span><i class="trace-dot lookup"></i> Lookup</span>
+              <span><i class="trace-dot read"></i> Read</span>
+              <span><i class="trace-dot revisit"></i> Revisit</span>
+              <span><i class="trace-dot answer"></i> Answer</span>
+            </div>
+          </div>
+          <figure class="qualitative-figure">
+            <img src="static/images/qualitative.png" alt="Qualitative VideoLedger agent trace showing text lookup followed by source-video revisiting.">
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section citation-section" id="BibTeX">
+      <div class="container is-max-desktop">
+        <div class="citation-heading">
+          <div>
+            <div class="section-kicker">Citation</div>
+            <h2 class="section-title">BibTeX</h2>
+          </div>
+          <button class="copy-button" id="copy-bibtex" type="button" aria-label="Copy BibTeX citation">
+            <i class="far fa-copy"></i>
+            <span>Copy BibTeX</span>
+          </button>
+        </div>
+        <pre><code id="bibtex-code">@article{liu2026videoledger,
+  title   = {VideoLedger: Index-and-Revisit Memory for Long-Horizon
+             Video Stream Understanding},
+  author  = {Liu, Yikun and Wang, Haicheng and Zhang, Fan and Yang, Zequn
+             and Liu, Yuan and Zhao, Zhongyin and Tian, Le and Xiao, Zhou
+             and Yao, Jiangchao and Wang, Yanfeng and Xie, Weidi},
+  year    = {2026},
+  note    = {Preprint}
+}</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container is-max-desktop footer-content">
+      <div>
+        <strong>VideoLedger</strong>
+        <p>Index-and-revisit memory for long-horizon video stream understanding.</p>
+      </div>
+      <p class="template-credit">
+        Website adapted from the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank" rel="noopener">Academic Project Page Template</a>.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>
