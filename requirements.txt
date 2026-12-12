@@ -1,0 +1,5 @@
+google-genai>=3.0,<4
+openai>=2.3,<3
+pandas>=2.0,<4
+pyarrow>=14
+tqdm>=4.65,<5
