@@ -280,7 +280,7 @@ function setupBenchmarks() {
 function setupTrace() {
   const steps = document.querySelectorAll('.trace-steps button');
   const figure = document.querySelector('.qualitative-figure');
-  const regions = [[18, 13], [31, 18], [50, 40], [89.5, 7]];
+  const regions = [[16.5, 13.5], [30, 18], [49.5, 40.5], [90, 6.5]];
   steps.forEach((step, i) => {
     step.addEventListener('click', () => {
       steps.forEach(option => option.setAttribute('aria-pressed', String(option === step)));
@@ -310,14 +310,41 @@ function setupFigures() {
     link.addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
+      const preview = link.querySelector('img');
+      const ratio = preview.naturalWidth / preview.naturalHeight;
+      image.style.setProperty('--figure-ratio', ratio || preview.width / preview.height);
       image.src = link.href;
-      image.alt = link.querySelector('img').alt;
+      image.alt = preview.alt;
       setZoom(false);
       viewer.showModal();
     });
   });
   zoom.addEventListener('click', () => setZoom(!viewer.classList.contains('zoomed')));
+  // Touch devices pan natively. On desktop, drag to read across a wide figure.
+  image.draggable = false;
+  let start;
+  image.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    start = null;
+    if (!viewer.classList.contains('zoomed')) return;
+    start = { x: event.clientX, y: event.clientY, left: scroll.scrollLeft, top: scroll.scrollTop };
+    image.setPointerCapture(event.pointerId);
+  });
+  image.addEventListener('pointermove', event => {
+    if (!start || !image.hasPointerCapture(event.pointerId)) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (Math.hypot(dx, dy) < 4) return;
+    viewer.classList.add('panning');
+    scroll.scrollTo(start.left - dx, start.top - dy);
+  });
+  image.addEventListener('lostpointercapture', () => { start = null; });
+  image.addEventListener('pointercancel', () => viewer.classList.remove('panning'));
   image.addEventListener('click', event => {
+    if (viewer.classList.contains('panning')) {
+      viewer.classList.remove('panning');
+      return;
+    }
     setZoom(!viewer.classList.contains('zoomed'),
       event.offsetX / image.offsetWidth, event.offsetY / image.offsetHeight);
   });

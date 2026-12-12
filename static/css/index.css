@@ -328,6 +328,7 @@ sup {
 /* A cyclic strip of stills. Its center marks the current timestamp. */
 .timeline {
   --frame-width: clamp(235px, 21vw, 360px);
+  --frame-height: calc(var(--frame-width) * .49);
   --gap: clamp(10px, 1.3vw, 26px);
   max-width: 1820px;
   margin: clamp(1.2rem, 2.9vh, 3rem) auto 0;
@@ -341,7 +342,7 @@ sup {
 }
 
 .filmstrip {
-  height: calc(var(--frame-width) * .49 + 46px);
+  height: calc(var(--frame-height) + 46px);
   touch-action: pan-y pinch-zoom;
   user-select: none;
 }
@@ -350,27 +351,33 @@ sup {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: var(--frame-width);
-  height: calc(var(--frame-width) * .49);
+  /* Lay out the selected frame at its final size to avoid upscaling it. */
+  width: calc(var(--frame-width) * 1.045);
+  height: calc(var(--frame-height) * 1.045);
   overflow: hidden;
   border-radius: 12px;
   background: #121c36;
   box-shadow: 0 0 0 1px #ffffff38;
-  opacity: .55;
-  transform: translate(calc(-50% + var(--offset) * (100% + var(--gap))), -50%) scale(.97);
+  opacity: .7;
+  transform: translate(calc(-50% + var(--offset) * (var(--frame-width) + var(--gap))), -50%) scale(.928);
   transition: transform .7s var(--ease), opacity .45s, box-shadow .45s;
 }
 
 .frame img {
-  width: 100%;
-  height: 100%;
+  /* Crop the timecode and lens edges without a second scale transform. */
+  --bleed: 7.5%;
+  position: absolute;
+  top: calc(-1 * var(--bleed));
+  left: calc(-1 * var(--bleed));
+  width: calc(100% + 2 * var(--bleed));
+  height: calc(100% + 2 * var(--bleed));
+  max-width: none;
   object-fit: cover;
-  transform: scale(1.15);
   pointer-events: none;
 }
 
 .frame.square img {
-  transform: scale(1.24);
+  --bleed: 12%;
 }
 
 .frame span {
@@ -394,13 +401,13 @@ sup {
 }
 
 .frame:hover {
-  opacity: .94;
+  opacity: 1;
 }
 
 .frame[aria-pressed="true"] {
   opacity: 1;
   z-index: 1;
-  transform: translate(-50%, -50%) scale(1.045);
+  transform: translate(-50%, -50%);
   box-shadow: 0 0 0 3px #0a1f32, 0 0 0 4.5px var(--mint), 0 0 28px #47eece47;
 }
 
@@ -523,7 +530,6 @@ sup {
   position: relative;
   display: block;
   cursor: zoom-in;
-  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 17px;
   background: white;
@@ -545,8 +551,8 @@ sup {
   display: grid;
   place-items: center;
   position: absolute;
-  top: 9px;
-  right: 9px;
+  top: -16px;
+  right: -12px;
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -628,17 +634,21 @@ html:has(.figure-viewer[open]) {
 
 .viewer-scroll img {
   display: block;
-  width: min(92vw, 1480px);
-  max-height: 80vh;
-  object-fit: contain;
+  /* Let the browser paint the SVG at the actual viewing size. */
+  width: min(94vw, 2048px, calc(80vh * var(--figure-ratio)));
+  height: auto;
+  user-select: none;
   cursor: zoom-in;
 }
 
 .figure-viewer.zoomed img {
-  width: max(155vw, 1300px);
+  width: clamp(1920px, 170vw, 4096px);
   max-width: none;
-  max-height: none;
   cursor: zoom-out;
+}
+
+.figure-viewer.panning img {
+  cursor: grabbing;
 }
 
 .idea-grid, .analysis-grid {
@@ -1033,7 +1043,7 @@ html:has(.figure-viewer[open]) {
   font-size: .74rem;
 }
 
-/* Trace coordinates match the rows in qualitative.png. */
+/* Trace coordinates match the rows in qualitative.svg. */
 .qualitative-header {
   margin-bottom: 2.6rem;
 }
@@ -1107,13 +1117,20 @@ html:has(.figure-viewer[open]) {
   display: none;
 }
 
-.qualitative-figure .figure-link::after {
+.trace-image {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.trace-image::after {
   content: "";
   position: absolute;
-  left: 5%;
-  width: 91%;
-  top: var(--top, 18%);
-  height: var(--height, 13%);
+  left: 1.2%;
+  width: 97.6%;
+  top: var(--top, 16.5%);
+  height: var(--height, 13.5%);
   border: 2px solid #486edd;
   box-shadow: 0 0 0 900px #233b7624;
   border-radius: 6px;
@@ -1219,8 +1236,8 @@ html:has(.figure-viewer[open]) {
   .affiliations { margin-top: .6rem; }
   .publication-links { margin-top: 1.1rem; }
   .timeline { margin-top: 1rem; padding-bottom: 1rem; }
-  .filmstrip { height: calc(var(--frame-width) * .44 + 40px); }
-  .frame { height: calc(var(--frame-width) * .44); }
+  .timeline { --frame-height: calc(var(--frame-width) * .44); }
+  .filmstrip { height: calc(var(--frame-height) + 40px); }
   .time-ruler { margin-block: 0 .45rem; }
 }
 
@@ -1456,8 +1473,8 @@ html:has(.figure-viewer[open]) {
     width: 26px;
     height: 26px;
     font-size: .7rem;
-    top: 3px;
-    right: 3px;
+    top: -14px;
+    right: -10px;
   }
 
   figcaption {
