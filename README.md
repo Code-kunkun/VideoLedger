@@ -12,8 +12,6 @@ This is the official repository for the paper:
 
 > **VideoLedger: Index-and-Revisit Memory for Long-Horizon Video Stream Understanding**
 
-Evaluation logs will be released soon. Stay tuned!
-
 VideoLedger evaluates Gemini, GPT and Qwen on ten video question-answering benchmarks. All three evaluators search timestamped caption, audio and OCR memories, and can retrieve visual evidence. They share the benchmark layout, read-only memory shell, checkpoint format, scoring tools and transcript viewer.
 
 ## Setup
