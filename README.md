@@ -10,7 +10,7 @@ This is the official repository for the paper:
 
 > **VideoLedger: Index-and-Revisit Memory for Long-Horizon Video Stream Understanding**
 
-VideoLedger evaluates Gemini, GPT and Qwen on ten video question-answering benchmarks. All three evaluators search timestamped caption, audio and OCR memories, and can retrieve visual evidence. They share the benchmark layout, read-only memory shell, checkpoint format, scoring tools and transcript viewer.
+VideoLedger evaluates Gemini, GPT and Qwen on ten video question-answering benchmarks. The default evaluation combines **caption + audio + video revisit**. The model searches timestamped visual descriptions and speech transcripts, then revisits the relevant source clips when it needs more detail. [OCR](#optional-ocr-extension) is an optional extension for reading on-screen text.
 
 ## Setup
 
@@ -34,40 +34,64 @@ The evaluator sends each question and the evidence it retrieves to the selected 
 
 ## Use the prepared data
 
-Place the [VideoLedger data snapshot][huggingface] under `data/` or set `DATA_ROOT` to the directory containing `videomme/`, `lvbench/` and the other benchmark folders. The snapshot supplies the annotations, timestamped text memories and egocentric clip indices. Visual retrieval becomes available when you supply the corresponding MP4 clips locally.
+Place the [VideoLedger data snapshot][huggingface] under `data/` or set `DATA_ROOT` to its root when using the batch launcher. The snapshot includes annotations, text memories and clip indices. **Video revisit requires local MP4 clips.** The snapshot does not include videos. See [Prepare local clips and memories](#prepare-local-clips-and-memories) to split source videos.
 
-Check a snapshot before starting model calls. The command below reads the data locally, reports per-question text coverage, and exits before evaluation. It also works with the GPT and Qwen launchers.
+For LongVideoBench, the default evaluation uses the following inputs under `data/longvideobench/`.
+
+| Input | Path | Python argument |
+| --- | --- | --- |
+| Caption | `captions/<video_uid>_30sec.md` | `--captions-dir` |
+| Audio transcript | `audio/<video_uid>_audio.md` | `--audio-dir` |
+| Video revisit | `clips/<video_uid>/<video_uid>_clip_000.mp4` and subsequent clips | `--video-dir` |
+
+Check text coverage offline before calling a model. The batch launcher automatically includes OCR when it finds an `ocr/` directory on a supported benchmark. Pass `--no-ocr` to reproduce the default configuration with the downloaded snapshot.
 
 ```bash
-bash scripts/eval.sh gemini all --check-inputs
+bash scripts/eval.sh gemini all --no-ocr --check-inputs
 ```
 
-The caption, audio and OCR counts report how many questions have at least one entry of that kind. For time-limited questions, the counts use the question’s cutoff. Optional audio and OCR coverage varies by benchmark. The data card gives the expected totals.
+The counts show how many questions have at least one text entry in each category. For time-limited questions, only entries ending by the cutoff count. Audio coverage varies by video. With `--no-ocr`, expect `OCR=0`. See the [data card][huggingface] for coverage by benchmark. This check does not verify MP4 availability.
 
 ## Run an evaluation
 
-From the repository root, run one LongVideoBench question with prepared captions.
+Choose a model and run its command from the repository root. Each example evaluates the first LongVideoBench question with all three inputs. The Python entry points leave OCR off unless you pass `--ocr-dir`.
+
+**Gemini**
 
 ```bash
 python -m Gemini_evaluation.run_eval_all \
     --benchmark longvideobench \
     --data data/longvideobench/annotations.json \
     --captions-dir data/longvideobench/captions \
+    --audio-dir data/longvideobench/audio \
+    --video-dir data/longvideobench/clips \
     --output-dir output/longvideobench \
     --limit 1 --num-workers 1
 ```
 
-To evaluate the same inputs with another model, change the module and output directory.
+**GPT**
 
 ```bash
 python -m GPT_evaluation.run_eval_all \
-    --benchmark longvideobench --data data/longvideobench/annotations.json \
-    --captions-dir data/longvideobench/captions --output-dir output/gpt/longvideobench \
+    --benchmark longvideobench \
+    --data data/longvideobench/annotations.json \
+    --captions-dir data/longvideobench/captions \
+    --audio-dir data/longvideobench/audio \
+    --video-dir data/longvideobench/clips \
+    --output-dir output/gpt/longvideobench \
     --reasoning-effort high --limit 1 --num-workers 1
+```
 
+**Qwen**
+
+```bash
 python -m Qwen_evaluation.run_eval_all \
-    --benchmark longvideobench --data data/longvideobench/annotations.json \
-    --captions-dir data/longvideobench/captions --output-dir output/qwen/longvideobench \
+    --benchmark longvideobench \
+    --data data/longvideobench/annotations.json \
+    --captions-dir data/longvideobench/captions \
+    --audio-dir data/longvideobench/audio \
+    --video-dir data/longvideobench/clips \
+    --output-dir output/qwen/longvideobench \
     --tool-mode native --limit 1 --num-workers 1
 ```
 
@@ -92,7 +116,7 @@ The table lists the default paths under `$DATA_ROOT/<benchmark>/`. Each evaluato
 | `mmlifelong` | `annotations.json`, open-ended questions | `captions.md` |
 | `m3benchrobot` | `annotations.json`, robot split | `captions/<video_uid>_30sec.md` |
 
-For per-video inputs, `--audio-dir` reads `<video_uid>_audio.md` and `--video-dir` reads `<video_uid>/<video_uid>_clip_000.mp4`, numbered from zero in 30-second intervals. The five standard video benchmarks also accept `--ocr-dir` with `<video_uid>_ocr.md`. Add these directories as `audio/`, `clips/` and `ocr/` when using the launcher.
+For `videomme`, `videoodyssey`, `lvbench`, `longvideobench`, `scalelong` and `m3benchrobot`, use the [per-video input layout](#use-the-prepared-data) under the corresponding benchmark directory. Number 30-second clips from zero for each video.
 
 EgoLife uses `--subject` when supplied. Otherwise it reads the benchmark alias from `subject.txt` beside `annotations.json` or derives it from `EgoLifeQA_<subject>.json`. EgoLife and MM-Lifelong accept `audio.md` via `--audio-file`. For EgoLife visual memory, supply `clip_index.json` via `--caption-json` and `clips/` via `--clip-root`. The index records `date`, `start_time`, `end_time` and `video_path`, with clips under the supplied root. For Ego-R1-Bench and EgoMemReason, place per-identity audio in `audio/<identity>_audio.md` and clip indices in `clip_indices/<identity>/<identity>_30sec.json`. MM-Lifelong uses `clips/<day>/<day>_clip_000.mp4`.
 
@@ -105,32 +129,30 @@ For EgoLife, Ego-R1-Bench, EgoMemReason and M3-Bench-Robot, the evaluator filter
 
 ## Prepare local clips and memories
 
-The following commands rebuild inputs for one video benchmark. Use MP4 filenames matching the video IDs in the annotations. The splitter creates `clips/<video_uid>/<video_uid>_clip_000.mp4` and subsequent 30-second segments. It skips completed videos on restart. Choose a fresh output directory when the inputs or settings change. For Video-MME, `--videomme-parquet` selects only the long split.
+The following commands rebuild the LongVideoBench inputs used in the evaluation examples. Use MP4 filenames matching the video IDs in the annotations. The splitter creates `clips/<video_uid>/<video_uid>_clip_000.mp4` and subsequent 30-second segments. It skips completed videos on restart. Choose a fresh output directory when the inputs or settings change. For Video-MME, `--videomme-parquet` selects only the long split.
 
 ```bash
-python -m videoledger.split --input raw/videos --output-dir data/lvbench/clips
+python -m videoledger.split --input raw/videos --output-dir data/longvideobench/clips
 python -m videoledger.split --input raw/videos --output-dir work/wav --audio-only
 ```
 
-To build new memories from those clips, use a separate cache for each input set and model. These commands call the selected model service. They reuse completed clip outputs after interruptions. OCR uses Gemini. Qwen speech transcription requires a compatible ASR model with `audio_url` input, selected via `--model` and `--base-url`.
+To build new memories from those clips, use a separate cache for each input set and model. These commands call the selected model service. They reuse completed clip outputs after interruptions. Qwen speech transcription requires a compatible ASR model with `audio_url` input, selected via `--model` and `--base-url`.
 
 ```bash
 python -m videoledger.generate --kind captions --provider gemini \
-    --input data/lvbench/clips --cache-dir work/gemini --output-dir data/lvbench/captions
+    --input data/longvideobench/clips --cache-dir work/gemini --output-dir data/longvideobench/captions
 python -m videoledger.generate --kind captions --provider qwen --detailed \
-    --input data/lvbench/clips --cache-dir work/qwen --output-dir data/lvbench/captions_qwen
-python -m videoledger.generate --kind ocr --provider gemini \
-    --input data/lvbench/clips --cache-dir work/ocr --output-dir data/lvbench/ocr
+    --input data/longvideobench/clips --cache-dir work/qwen --output-dir data/longvideobench/captions_qwen
 python -m videoledger.generate --kind audio --provider qwen \
     --model "$ASR_MODEL" --base-url "$ASR_BASE_URL" \
-    --input work/wav --cache-dir work/asr --output-dir data/lvbench/audio
+    --input work/wav --cache-dir work/asr --output-dir data/longvideobench/audio
 ```
 
 For offline conversion, `videoledger.preprocess markdown` accepts numbered caption or OCR text files, ASR JSON files, or one SRT file per video. It preserves the clip numbers when an entry is missing. A subtitle belongs to the interval in which the cue starts.
 
 ```bash
 python -m videoledger.preprocess markdown --kind captions \
-    --input work/gemini --output-dir data/lvbench/captions
+    --input work/gemini --output-dir data/longvideobench/captions
 python -m videoledger.preprocess markdown --kind srt \
     --input data/m3benchrobot/subtitles --output-dir data/m3benchrobot/audio
 python -m videoledger.preprocess ego \
@@ -141,15 +163,35 @@ EgoLife uses the original day-based clip boundaries. Its caption JSON contains `
 
 ## Batch presets
 
-The launcher reads the available memory directories and runs four workers by default. When `captions_qwen/` is present, the Gemini preset uses it on Video-MME and the Qwen preset uses it on Video-MME, LVBench and VideoOdyssey. Other per-video runs use `captions/`. The single-video and per-identity benchmarks follow the table above.
+The launcher runs four workers by default. It detects audio transcripts and local clips when present. Use `--no-ocr` to run the default **caption + audio + video revisit** configuration even when the dataset contains OCR files.
+
+When `captions_qwen/` is present, the Gemini preset uses it on Video-MME and the Qwen preset uses it on Video-MME, LVBench and VideoOdyssey. Other per-video runs use `captions/`. The single-video and per-identity benchmarks follow the table above.
 
 The Gemini preset selects `gemini-3.1-pro-preview` with high thinking and temperature 0.7. The GPT preset selects `gpt-5`, and the Qwen preset selects `Qwen/Qwen3.6-27B` with temperature 0.7. Additional CLI flags override the presets. Set `DATA_ROOT` and `OUTPUT_ROOT` to change the base directories. To compare alternative captions, pass `--captions-dir` and a separate `--output-dir`.
 
 ```bash
-bash Gemini_evaluation/scripts/eval.sh videomme --num-workers 2
-bash GPT_evaluation/scripts/eval.sh videomme --num-workers 2
-bash Qwen_evaluation/scripts/eval.sh videomme --num-workers 2
-bash scripts/eval.sh qwen all
+bash Gemini_evaluation/scripts/eval.sh videomme --no-ocr --num-workers 2
+bash GPT_evaluation/scripts/eval.sh videomme --no-ocr --num-workers 2
+bash Qwen_evaluation/scripts/eval.sh videomme --no-ocr --num-workers 2
+bash scripts/eval.sh qwen all --no-ocr
+```
+
+## Optional OCR extension
+
+OCR adds searchable on-screen text, such as signs, subtitles and interface labels, alongside the three default inputs. The evaluators support OCR on `videomme`, `videoodyssey`, `lvbench`, `longvideobench` and `scalelong` when `ocr/<video_uid>_ocr.md` is available.
+
+For the [Python examples](#run-an-evaluation), add `--ocr-dir data/longvideobench/ocr` and choose a separate `--output-dir`. With the batch launcher, omit `--no-ocr` to use the benchmark’s `ocr/` directory. This example keeps the OCR run in its own output directory.
+
+```bash
+bash scripts/eval.sh gemini longvideobench \
+    --output-dir output/longvideobench-ocr --limit 1 --num-workers 1
+```
+
+If you need to generate OCR memory, run the Gemini OCR step on local clips.
+
+```bash
+python -m videoledger.generate --kind ocr --provider gemini \
+    --input data/longvideobench/clips --cache-dir work/ocr --output-dir data/longvideobench/ocr
 ```
 
 ## Results
