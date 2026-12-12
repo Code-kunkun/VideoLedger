@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="VideoLedger is a training-free, index-and-revisit framework for long-horizon streaming video understanding.">
   <meta name="keywords" content="VideoLedger, long video understanding, video memory, large multimodal models, streaming video, video question answering">
-  <meta name="theme-color" content="#0b1220">
+  <meta name="theme-color" content="#080e1f">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="VideoLedger: Index-and-Revisit Memory for Long-Horizon Video Stream Understanding">
@@ -23,39 +23,42 @@
   <title>VideoLedger | Long-Horizon Video Stream Understanding</title>
   <link rel="canonical" href="https://code-kunkun.github.io/VideoLedger/">
   <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
-  <link href="https://fonts.googleapis.com/css?family=Google+Sans:400,500,700|Noto+Sans:400,500,600,700|JetBrains+Mono:400,600" rel="stylesheet">
   <link rel="stylesheet" href="static/css/bulma.min.css">
-  <link rel="stylesheet" href="static/css/fontawesome.all.min.css">
-  <link rel="stylesheet" href="static/css/index.css">
+  <link rel="stylesheet" href="static/css/index.css?v=51074d86">
   <script defer src="static/js/fontawesome.all.min.js"></script>
-  <script defer src="static/js/index.js"></script>
+  <script defer src="static/js/index.js?v=a216ecf1"></script>
 </head>
 <body>
-  <header class="paper-hero" id="top">
-    <div class="hero-glow hero-glow-one"></div>
-    <div class="hero-glow hero-glow-two"></div>
-    <nav class="site-nav" aria-label="Primary navigation">
-      <div class="container is-max-desktop site-nav-inner">
-        <a class="site-brand" href="#top" aria-label="VideoLedger home">
-          <span class="brand-icon"><i></i><i></i><i></i></span>
-          <span>VideoLedger</span>
-        </a>
-        <div class="site-nav-links">
-          <a class="nav-link" href="#overview">Overview</a>
-          <a class="nav-link" href="#method">Method</a>
-          <a class="nav-link" href="#results">Results</a>
-          <a class="nav-link" href="#BibTeX">BibTeX</a>
-          <a class="nav-github" href="https://github.com/Code-kunkun/VideoLedger" target="_blank" rel="noopener" aria-label="VideoLedger on GitHub">
-            <i class="fab fa-github"></i>
-          </a>
-        </div>
+  <nav class="site-nav" aria-label="Primary navigation">
+    <div class="container is-max-desktop site-nav-inner">
+      <a class="site-brand" href="#top" aria-label="VideoLedger home">
+        <img src="static/images/favicon.svg" width="36" height="36" alt="">
+        VideoLedger
+      </a>
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav-links" hidden>
+        <span></span><span></span>
+      </button>
+      <div class="site-nav-links" id="nav-links">
+        <a class="nav-link" href="#overview">Overview</a>
+        <a class="nav-link" href="#method">Method</a>
+        <a class="nav-link" href="#results">Results</a>
+        <a class="nav-link" href="#example">Agent trace</a>
+        <a class="nav-link" href="#BibTeX">BibTeX</a>
       </div>
-    </nav>
+      <a class="nav-github" href="https://github.com/Code-kunkun/VideoLedger" target="_blank" rel="noopener" aria-label="VideoLedger on GitHub">
+        <i class="fab fa-github"></i>
+      </a>
+    </div>
+    <div class="scroll-progress" aria-hidden="true"></div>
+  </nav>
+
+  <header class="paper-hero" id="top">
+    <canvas class="memory-wave" aria-hidden="true"></canvas>
     <div class="container is-max-desktop hero-content">
-      <div class="preprint-pill">Preprint</div>
+      <div class="preprint">Preprint <span aria-hidden="true"></span> 2026</div>
       <h1 class="publication-title">
-        <span class="title-mark">VideoLedger</span>
-        <span class="title-subline">Index-and-Revisit Memory for<br class="desktop-break"> Long-Horizon Video Stream Understanding</span>
+        <span class="title-mark">Video<span>Ledger</span></span>
+        <span class="title-subline">Index-and-Revisit Memory for<br class="desktop-break"> Long-Horizon Video <span>Stream Understanding</span></span>
       </h1>
 
       <div class="publication-authors">
@@ -87,51 +90,88 @@
           <span class="icon"><i class="fab fa-github"></i></span>
           <span>Code</span>
         </a>
+        <a class="paper-button" href="https://huggingface.co/datasets/code-kunkun/VideoLedger_data" target="_blank" rel="noopener">
+          <img src="static/images/huggingface.svg" alt="" width="21" height="20">
+          <span>Hugging Face</span>
+        </a>
       </div>
-      <p class="release-note">Code and evaluation logs will be released soon.</p>
+    </div>
+
+    <div class="timeline" role="group" aria-label="Sample frames from seven days of video">
+      <div class="filmstrip">
+        <button class="frame square" type="button" aria-pressed="false" style="--offset: -3" tabindex="-1">
+          <img src="static/images/frames/day1-table.jpg" alt="A phone at the table">
+          <span>Day 1 <time>12:32:03</time></span>
+        </button>
+        <button class="frame" type="button" aria-pressed="false" style="--offset: -2" tabindex="-1">
+          <img src="static/images/frames/day1-sink.jpg" alt="At the kitchen sink">
+          <span>Day 1 <time>13:50:43</time></span>
+        </button>
+        <button class="frame square" type="button" aria-pressed="false" style="--offset: -1" tabindex="-1">
+          <img src="static/images/frames/day2-flowers.jpg" alt="Flowers on the table">
+          <span>Day 2 <time>12:48:42</time></span>
+        </button>
+        <button class="frame" type="button" aria-pressed="true" style="--offset: 0" tabindex="0">
+          <img src="static/images/frames/day4-fridge.jpg" alt="Tasha opens the fridge">
+          <span>Day 4 <time>18:16:13</time></span>
+        </button>
+        <button class="frame" type="button" aria-pressed="false" style="--offset: 1" tabindex="-1">
+          <img src="static/images/frames/day7-room.jpg" alt="An open doorway">
+          <span>Day 7 <time>17:52:53</time></span>
+        </button>
+        <button class="frame square" type="button" aria-pressed="false" style="--offset: 2" tabindex="-1">
+          <img src="static/images/frames/day7-dinner.jpg" alt="Dinner at the table">
+          <span>Day 7 <time>19:06:32</time></span>
+        </button>
+      </div>
+      <div class="time-ruler" aria-hidden="true"></div>
+      <div class="timeline-controls" hidden>
+        <button type="button" class="previous" aria-label="Previous frame"><i class="fas fa-chevron-left"></i></button>
+        <div class="time-readout" aria-live="off" aria-atomic="true"></div>
+        <button type="button" class="next" aria-label="Next frame"><i class="fas fa-chevron-right"></i></button>
+        <button type="button" class="playback" aria-label="Pause animation">
+          <span class="pause-icon"><i class="fas fa-pause"></i></span>
+          <span class="play-icon"><i class="fas fa-play"></i></span>
+        </button>
+      </div>
     </div>
   </header>
 
   <main>
-    <section class="section teaser-section">
+    <section class="section abstract-section" id="overview">
       <div class="container is-max-desktop">
+        <div class="section-kicker">Overview</div>
+        <h2 class="section-title">How VideoLedger remembers a video</h2>
+        <div class="abstract-copy">
+          <p>When did Tasha last take ingredients from the fridge? A few sampled frames can miss the answer, and replaying a week of video for every question is costly.</p>
+          <p><strong>VideoLedger</strong> builds a searchable record as the video arrives. It writes visual descriptions and speech transcripts to timestamped Markdown files. A multimodal model searches these files, then returns to the original clips when it needs more detail. The approach requires no additional training.</p>
+        </div>
+
         <figure class="paper-figure teaser-figure">
-          <img src="static/images/teaser.png" alt="VideoLedger motivation: searchable Markdown memory guides selective source-video revisiting.">
+          <a class="figure-link" href="static/images/teaser.png" aria-label="Enlarge the motivation figure">
+            <img src="static/images/teaser.png" alt="VideoLedger motivation: searchable Markdown memory guides selective source-video revisiting." width="1590" height="660" loading="lazy">
+            <span class="expand-icon" aria-hidden="true"><i class="fas fa-expand"></i></span>
+          </a>
           <figcaption>
-            <strong>The motivation of VideoLedger.</strong> Instead of relying on sparse samples or heavily engineered memory pipelines, VideoLedger stores a readable, timestamped Markdown index and selectively revisits the original video when fine-grained evidence is needed.
+            The index points to a 30-second clip on Day 4. The model checks the footage and confirms that Tasha took the ingredients at <strong>18:16</strong>.
           </figcaption>
         </figure>
-      </div>
-    </section>
-
-    <section class="section abstract-section" id="overview">
-      <div class="container is-max-desktop narrow-container">
-        <div class="section-kicker">Overview</div>
-        <h2 class="section-title">A ledger for continuously growing visual history</h2>
-        <div class="abstract-copy">
-          <p>
-            Large multimodal models remain limited when reasoning over visual histories spanning hours, weeks, or months. Reprocessing the accumulated video for every question is increasingly impractical, while compact memory can discard details that later become decisive.
-          </p>
-          <p>
-            <strong>VideoLedger</strong> is a training-free framework built around an <em>index-and-revisit</em> paradigm. As each clip arrives, it appends timestamped visual narratives and audio transcripts to chronological Markdown timelines. At question time, an off-the-shelf LMM navigates the index with ordinary file operations and selectively revisits timestamp-linked source clips when textual records are insufficient.
-          </p>
-        </div>
 
         <div class="idea-grid">
           <article class="idea-card">
-            <div class="idea-index">01</div>
-            <h3>Stream-native memory</h3>
-            <p>New clips are indexed online as they arrive, while earlier memory remains immediately reusable as the observed history grows.</p>
+            <div class="idea-icon" aria-hidden="true"><i class="fas fa-stream"></i></div>
+            <h3>Index each clip</h3>
+            <p>Each new clip adds to the timeline. Earlier entries stay available without reprocessing the video.</p>
           </article>
           <article class="idea-card">
-            <div class="idea-index">02</div>
-            <h3>Harness-friendly access</h3>
-            <p>The agent searches and reads plain Markdown with standard file operations—no learned retriever, embeddings, or graph traversal.</p>
+            <div class="idea-icon" aria-hidden="true"><i class="fas fa-search"></i></div>
+            <h3>Search plain text</h3>
+            <p>The agent uses standard file operations to find and read Markdown entries. It needs no learned retriever or embedding index.</p>
           </article>
           <article class="idea-card">
-            <div class="idea-index">03</div>
-            <h3>Source-linked revisit</h3>
-            <p>Every record points back to its source interval, enabling targeted visual verification only when textual evidence is incomplete.</p>
+            <div class="idea-icon" aria-hidden="true"><i class="fas fa-history"></i></div>
+            <h3>Revisit the source</h3>
+            <p>Each timestamp links to a source clip, so the agent can check details that the text leaves out.</p>
           </article>
         </div>
       </div>
@@ -144,13 +184,16 @@
             <div class="section-kicker">Method</div>
             <h2 class="section-title">Index first. Revisit only when needed.</h2>
           </div>
-          <p class="section-intro">VideoLedger separates long-range evidence navigation from fine-grained visual verification.</p>
+          <p class="section-intro">A streaming memory builder maintains the index. A question-answering agent decides which clips to inspect.</p>
         </div>
 
         <figure class="paper-figure">
-          <img src="static/images/method.png" alt="Overview of the VideoLedger streaming memory builder and question-answering agent.">
+          <a class="figure-link" href="static/images/method.png" aria-label="Enlarge the method figure">
+            <img src="static/images/method.png" alt="Overview of the VideoLedger streaming memory builder and question-answering agent." width="1620" height="565" loading="lazy">
+            <span class="expand-icon" aria-hidden="true"><i class="fas fa-expand"></i></span>
+          </a>
           <figcaption>
-            <strong>Overview of VideoLedger.</strong> The streaming memory builder converts incoming clips into timestamped visual and speech timelines. The LMM then uses <span class="inline-action">LOOKUP</span>, <span class="inline-action">READ</span>, <span class="inline-action">REVISIT</span>, and <span class="inline-action">ANSWER</span> actions to acquire evidence adaptively.
+            <strong>Overview of VideoLedger.</strong> The streaming memory builder converts incoming clips into timestamped visual and speech timelines. The multimodal model then uses <span class="inline-action">LOOKUP</span>, <span class="inline-action">READ</span>, <span class="inline-action">REVISIT</span>, and <span class="inline-action">ANSWER</span> actions to acquire evidence adaptively.
           </figcaption>
         </figure>
 
@@ -183,73 +226,129 @@
         <div class="section-heading">
           <div>
             <div class="section-kicker">Results</div>
-            <h2 class="section-title">Strong across timescales and model families</h2>
+            <h2 class="section-title">How does VideoLedger compare?</h2>
           </div>
-          <p class="section-intro">Evaluated on ten long-video QA benchmarks spanning hour-, week-, and month-scale histories.</p>
+          <p class="section-intro">Compare three model families with and without VideoLedger on ten video question-answering benchmarks.</p>
         </div>
 
-        <div class="result-summary">
-          <div class="result-stat">
-            <strong>10</strong>
-            <span>benchmarks</span>
+        <div class="chart-toolbar">
+          <div class="model-picker" role="group" aria-label="Reasoning model" hidden>
+            <button type="button" data-model="gemini" aria-pressed="true">Gemini-3.1-Pro</button>
+            <button type="button" data-model="gpt" aria-pressed="false">GPT-5</button>
+            <button type="button" data-model="qwen" aria-pressed="false">Qwen3.6-27B</button>
           </div>
-          <div class="result-stat">
-            <strong>3</strong>
-            <span>LMM families</span>
-          </div>
-          <div class="result-stat wide">
-            <strong>Training-free</strong>
-            <span>plug-and-play reasoning framework</span>
-          </div>
+          <noscript>Gemini-3.1-Pro</noscript>
+          <span class="chart-units">Accuracy (%) <a href="static/pdfs/VideoLedger.pdf#page=6" target="_blank" rel="noopener">Tables 1 &amp; 2 ↗</a></span>
         </div>
 
-        <div class="benchmark-group">
-          <h3>Ultra-long &amp; robot-centric video QA</h3>
-          <p class="group-note">Accuracy with Gemini-3.1-Pro as the reasoning backbone.</p>
-          <div class="metric-grid metric-grid-five">
-            <div class="metric-card"><span>EgoLifeQA</span><strong>79.6</strong><small>7 days</small></div>
-            <div class="metric-card"><span>Ego-R1</span><strong>81.7</strong><small>7 days</small></div>
-            <div class="metric-card"><span>EgoMemReason</span><strong>49.0</strong><small>7 days</small></div>
-            <div class="metric-card"><span>MM-Lifelong</span><strong>43.3</strong><small>14 days</small></div>
-            <div class="metric-card"><span>M3-Bench-Robot</span><strong>63.1</strong><small>0.57 hours</small></div>
-          </div>
+        <div class="benchmarks">
+          <table class="benchmark">
+            <caption>Ultra-long &amp; robot-centric video QA</caption>
+            <thead>
+              <tr>
+                <th scope="col">Benchmark</th>
+                <th scope="col" class="bar-heading" aria-label="Comparison from 0 to 100 percent"></th>
+                <th scope="col">Base</th>
+                <th scope="col">VideoLedger</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-gpt="39.6 72.8" data-qwen="34.8 70.4">
+                <th scope="row">EgoLifeQA <small>7 days</small></th>
+                <td class="bar-cell"><div class="bar" aria-hidden="true"></div></td>
+                <td class="base">46.6</td><td class="ledger">79.6</td>
+              </tr>
+              <tr data-gpt="45.8 76.3" data-qwen="42.0 75.3">
+                <th scope="row">Ego-R1 <small>7 days</small></th>
+                <td class="bar-cell"><div class="bar" aria-hidden="true"></div></td>
+                <td class="base">60.3</td><td class="ledger">81.7</td>
+              </tr>
+              <tr data-gpt="27.8 41.4" data-qwen="34.2 39.6">
+                <th scope="row">EgoMemReason <small>7 days</small></th>
+                <td class="bar-cell"><div class="bar" aria-hidden="true"></div></td>
+                <td class="base">45.2</td><td class="ledger">49.0</td>
+              </tr>
+              <tr data-gpt="15.7 33.2" data-qwen="9.8 31.0">
+                <th scope="row">MM-Lifelong <small>14 days</small></th>
+                <td class="bar-cell"><div class="bar" aria-hidden="true"></div></td>
+                <td class="base">14.1</td><td class="ledger">43.3</td>
+              </tr>
+              <tr data-gpt="28.6 63.6" data-qwen="26.4 61.9">
+                <th scope="row">M3-Bench-Robot <small>0.57 h</small></th>
+                <td class="bar-cell"><div class="bar" aria-hidden="true"></div></td>
+                <td class="base">31.6</td><td class="ledger">63.1</td>
+              </tr>
+            </tbody>
+          </table>
+          <table class="benchmark">
+            <caption>Hour-level video understanding</caption>
+            <thead>
+              <tr>
+                <th scope="col">Benchmark</th>
+                <th scope="col" class="bar-heading" aria-label="Comparison from 0 to 100 percent"></th>
+                <th scope="col">Base</th>
+                <th scope="col">VideoLedger</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-gpt="72.8 83.3" data-qwen="63.6 81.6">
+                <th scope="row">VideoMME-L <small>0.69 h</small></th>
+                <td class="bar-cell"><div class="bar" aria-hidden="true"></div></td>
+                <td class="base">82.4</td><td class="ledger">87.7</td>
+              </tr>
+              <tr data-gpt="63.2 78.0" data-qwen="65.4 74.8">
+                <th scope="row">LVB-L <small>0.40 h</small></th>
+                <td class="bar-cell"><div class="bar" aria-hidden="true"></div></td>
+                <td class="base">77.1</td><td class="ledger">81.9</td>
+              </tr>
+              <tr data-gpt="60.3 69.7" data-qwen="55.5 68.6">
+                <th scope="row">ScaleLong <small>1.43 h</small></th>
+                <td class="bar-cell"><div class="bar" aria-hidden="true"></div></td>
+                <td class="base">73.7</td><td class="ledger">75.2</td>
+              </tr>
+              <tr data-gpt="49.7 76.0" data-qwen="42.1 64.8">
+                <th scope="row">VideoOdyssey-V <small>1.82 h</small></th>
+                <td class="bar-cell"><div class="bar" aria-hidden="true"></div></td>
+                <td class="base">72.7</td><td class="ledger">82.3</td>
+              </tr>
+              <tr data-gpt="43.0 67.5" data-qwen="36.9 61.3">
+                <th scope="row">VideoOdyssey-AV <small>1.82 h</small></th>
+                <td class="bar-cell"><div class="bar" aria-hidden="true"></div></td>
+                <td class="base">53.8</td><td class="ledger">76.1</td>
+              </tr>
+              <tr data-gpt="55.5 79.5" data-qwen="49.1 76.2">
+                <th scope="row">LVBench <small>1.12 h</small></th>
+                <td class="bar-cell"><div class="bar" aria-hidden="true"></div></td>
+                <td class="base">79.2</td><td class="ledger">83.4</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
+        <p class="chart-note">Durations are averages. VideoOdyssey appears twice for the video-only and audiovisual settings.</p>
 
-        <div class="benchmark-group">
-          <h3>Hour-level long-video understanding</h3>
-          <p class="group-note">Accuracy with Gemini-3.1-Pro as the reasoning backbone.</p>
-          <div class="metric-grid">
-            <div class="metric-card"><span>VideoMME-L</span><strong>87.7</strong></div>
-            <div class="metric-card"><span>LVB-L</span><strong>81.9</strong></div>
-            <div class="metric-card"><span>ScaleLong</span><strong>75.2</strong></div>
-            <div class="metric-card"><span>VideoOdyssey-V</span><strong>82.3</strong></div>
-            <div class="metric-card"><span>VideoOdyssey-AV</span><strong>76.1</strong></div>
-            <div class="metric-card"><span>LVBench</span><strong>83.4</strong></div>
-          </div>
-        </div>
-
+        <h3 class="analysis-title">A closer look at Gemini-3.1-Pro</h3>
         <div class="analysis-grid">
           <article class="analysis-card">
             <div class="analysis-label">Evidence ablation · MM-Lifelong</div>
-            <h3>Text finds it. Video verifies it.</h3>
-            <div class="ablation-row"><span>Visual timeline</span><strong>34.5</strong></div>
-            <div class="ablation-row"><span>+ Speech timeline</span><strong>38.2</strong></div>
-            <div class="ablation-row highlight"><span>+ Source revisit</span><strong>43.3</strong></div>
+            <h3>Accuracy by evidence source</h3>
+            <div class="ablation-row"><span>Visual timeline</span><strong>34.5%</strong></div>
+            <div class="ablation-row"><span>+ Speech timeline</span><strong>38.2%</strong></div>
+            <div class="ablation-row highlight"><span>+ Source revisit</span><strong>43.3%</strong></div>
           </article>
           <article class="analysis-card">
             <div class="analysis-label">Efficiency · VideoOdyssey-AV</div>
-            <h3>More accurate, less waiting.</h3>
+            <h3>Accuracy and mean latency</h3>
             <div class="comparison-columns">
-              <div><small>Uniform</small><strong>53.8</strong><span>109.7s</span></div>
-              <div class="preferred"><small>VideoLedger</small><strong>76.1</strong><span>65.2s</span></div>
+              <div><small>Uniform</small><strong>53.8%</strong><span>109.7s</span></div>
+              <div class="preferred"><small>VideoLedger</small><strong>76.1%</strong><span>65.2s</span></div>
             </div>
           </article>
           <article class="analysis-card">
             <div class="analysis-label">Temporal grounding · LVBench</div>
-            <h3>Evidence stays tied to time.</h3>
+            <h3>Temporal overlap with ground truth</h3>
             <div class="comparison-columns">
-              <div><small>WorldMM</small><strong>9.57</strong><span>tIoU</span></div>
-              <div class="preferred"><small>VideoLedger</small><strong>17.09</strong><span>tIoU</span></div>
+              <div><small>WorldMM</small><strong>9.57%</strong><span>tIoU</span></div>
+              <div class="preferred"><small>VideoLedger</small><strong>17.09%</strong><span>tIoU</span></div>
             </div>
           </article>
         </div>
@@ -258,24 +357,35 @@
 
     <section class="section qualitative-section" id="example">
       <div class="container is-max-desktop">
+        <div class="qualitative-header">
+          <div class="section-kicker">Agent trace</div>
+          <h2 class="section-title">What did the granddaughter say?</h2>
+          <p>Follow the agent as it finds the exact wording of an Instagram message on Day 23.</p>
+        </div>
         <div class="qualitative-layout">
-          <div class="qualitative-header">
-            <div class="section-kicker">Agent trace</div>
-            <h2 class="section-title">From broad lookup to exact visual evidence</h2>
-          </div>
-          <div class="qualitative-copy">
-            <p>
-              For a question asking about the exact content of an Instagram message, the agent first searches speech records and reads neighboring visual records. The text localizes the event but omits the on-screen wording, so VideoLedger revisits three timestamp-linked clips before answering.
-            </p>
-            <div class="trace-legend">
-              <span><i class="trace-dot lookup"></i> Lookup</span>
-              <span><i class="trace-dot read"></i> Read</span>
-              <span><i class="trace-dot revisit"></i> Revisit</span>
-              <span><i class="trace-dot answer"></i> Answer</span>
-            </div>
+          <div class="trace-steps" role="group" aria-label="Highlight a step in the agent trace">
+            <button type="button" aria-pressed="true">
+              <strong>Lookup</strong>
+              <span>The agent searches the speech timeline for “Instagram” and “granddaughter.” A match at 01:02 mentions Granny.</span>
+            </button>
+            <button type="button" aria-pressed="false">
+              <strong>Read</strong>
+              <span>Visual entries from 02:27:30 to 02:29:00 mention fallen trees and unpaid bills. The exact wording is missing.</span>
+            </button>
+            <button type="button" aria-pressed="false">
+              <strong>Revisit</strong>
+              <span>The agent opens three consecutive 30-second clips and reads the message on the phone screen.</span>
+            </button>
+            <button type="button" aria-pressed="false">
+              <strong>Answer</strong>
+              <span>The message says Granny passed away, two trees damaged the house, the family lacked food and money, and the account was hacked.</span>
+            </button>
           </div>
           <figure class="qualitative-figure">
-            <img src="static/images/qualitative.png" alt="Qualitative VideoLedger agent trace showing text lookup followed by source-video revisiting.">
+            <a class="figure-link" href="static/images/qualitative.png" aria-label="Enlarge the agent trace figure">
+              <img src="static/images/qualitative.png" alt="Qualitative VideoLedger agent trace showing text lookup followed by source-video revisiting." width="885" height="500" loading="lazy">
+              <span class="expand-icon" aria-hidden="true"><i class="fas fa-expand"></i></span>
+            </a>
           </figure>
         </div>
       </div>
@@ -290,7 +400,7 @@
           </div>
           <button class="copy-button" id="copy-bibtex" type="button" aria-label="Copy BibTeX citation">
             <i class="far fa-copy"></i>
-            <span>Copy BibTeX</span>
+            <span aria-live="polite">Copy BibTeX</span>
           </button>
         </div>
         <pre><code id="bibtex-code">@article{liu2026videoledger,
@@ -317,5 +427,13 @@
       </p>
     </div>
   </footer>
+
+  <dialog class="figure-viewer" aria-label="Enlarged figure">
+    <div class="viewer-tools">
+      <button type="button" class="zoom-figure" aria-pressed="false">Zoom in</button>
+      <button type="button" class="close-figure" aria-label="Close figure" autofocus><i class="fas fa-times"></i></button>
+    </div>
+    <div class="viewer-scroll"><img alt=""></div>
+  </dialog>
 </body>
 </html>
