@@ -3,10 +3,8 @@
 [![Paper](https://img.shields.io/badge/Paper-B31B1B?style=for-the-badge&logo=arxiv&logoColor=white)][paper]
 [![Hugging Face Dataset](https://img.shields.io/badge/Hugging%20Face-Dataset-FFD21E?style=for-the-badge&logo=huggingface&logoColor=FFD21E)][huggingface]
 
-<!-- Replace the two # placeholders with the paper and Hugging Face dataset URLs. -->
-
 [paper]: #
-[huggingface]: #
+[huggingface]: https://huggingface.co/datasets/code-kunkun/VideoLedger_data
 
 This is the official repository for the paper:
 
@@ -36,7 +34,7 @@ The evaluator sends each question and the evidence it retrieves to the selected 
 
 ## Use the prepared data
 
-Place the VideoLedger data snapshot under `data/` or set `DATA_ROOT` to the directory containing `videomme/`, `lvbench/` and the other benchmark folders. The snapshot supplies the annotations, timestamped text memories and egocentric clip indices. Visual retrieval becomes available when you supply the corresponding MP4 clips locally.
+Place the [VideoLedger data snapshot][huggingface] under `data/` or set `DATA_ROOT` to the directory containing `videomme/`, `lvbench/` and the other benchmark folders. The snapshot supplies the annotations, timestamped text memories and egocentric clip indices. Visual retrieval becomes available when you supply the corresponding MP4 clips locally.
 
 Check a snapshot before starting model calls. The command below reads the data locally, reports per-question text coverage, and exits before evaluation. It also works with the GPT and Qwen launchers.
 
