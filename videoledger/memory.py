@@ -61,6 +61,66 @@ BASH_MEMORY_FILENAMES = {
 }
 
 
+_MEMORY_SECTIONS = {
+    "caption": (
+        "Caption Memory (text narration)\n"
+        "Dense narration describing the scene, one line per 30-second clip:\n"
+        "    {fmt} — narration.\n"
+    ),
+    "audio": (
+        "Audio Memory (speech/dialogue)\n"
+        "Speech transcription, one line per 30-second clip:\n"
+        "    {fmt} — dialogue / narration / subtitles.\n"
+    ),
+    "ocr": (
+        "OCR Memory (text in video frames)\n"
+        "Text recognized from video frames — signs, subtitles, UI text, "
+        "numbers, labels — one line per 30-second clip:\n"
+        "    {fmt} — recognized text.\n"
+    ),
+}
+
+
+def describe_text_memories(memories: List[str], fmt: str, audio_has_speakers: bool) -> str:
+    """Describe only the text files available to the current question."""
+    parts = []
+    for n, mem in enumerate(memories, start=1):
+        section = _MEMORY_SECTIONS[mem].format(fmt=fmt)
+        parts.append(f"### {n}. {section}")
+        fname = BASH_MEMORY_FILENAMES.get(mem, f"{mem}_memory.md")
+        parts.append(f"File in working directory: `{fname}`.\n")
+        if mem == "audio" and audio_has_speakers:
+            parts.append(
+                "Each line shows **who said what** with speaker names — "
+                "useful for person identification, exact quotes, and who was "
+                "present in a conversation.\n"
+            )
+        parts.append("\n")
+    return "".join(parts)
+
+
+def text_memory_hints(
+    memories: List[str],
+    caption_hint: str = "fast probe for events, actions, objects.",
+) -> str:
+    """Keep search guidance in sync with the available text memories."""
+    parts = []
+    if "caption" in memories:
+        parts.append(f"  - caption: {caption_hint}\n")
+    if "audio" in memories:
+        parts.append(
+            "  - audio: best for dialogue, narration, or spoken content — "
+            "go here directly when the question is audio-centric.\n"
+        )
+    if "ocr" in memories:
+        parts.append(
+            "  - ocr: best for text visible in frames (signs, subtitles, UI "
+            "text, numbers, labels) — go here directly when the question is "
+            "about on-screen text.\n"
+        )
+    return "".join(parts)
+
+
 @retry_storage
 def build_memory_shell(memory_files: Dict[str, Path]) -> List[str]:
     """Build an isolated shell invocation with only this question's memories mounted."""

@@ -349,18 +349,18 @@ def _prepare_rows(args, provider, load_rows, out_dir, data_path):
             if not video_dir.is_dir():
                 logger.error(f"--video-dir not a directory: {video_dir}")
                 sys.exit(1)
-        ocr_dir: Optional[Path] = None
-        if args.ocr_dir and not args.no_ocr:
-            ocr_dir = Path(args.ocr_dir).resolve()
-            if not ocr_dir.is_dir():
-                logger.error(f"--ocr-dir not a directory: {ocr_dir}")
+        text_dirs = {}
+        for kind, directory, disabled in (
+            ("audio", args.audio_dir, args.no_audio),
+            ("ocr", args.ocr_dir, args.no_ocr),
+        ):
+            if not directory or disabled:
+                continue
+            path = Path(directory).resolve()
+            if not path.is_dir():
+                logger.error(f"--{kind}-dir not a directory: {path}")
                 sys.exit(1)
-        audio_dir: Optional[Path] = None
-        if args.audio_dir and not args.no_audio:
-            audio_dir = Path(args.audio_dir).resolve()
-            if not audio_dir.is_dir():
-                logger.error(f"--audio-dir not a directory: {audio_dir}")
-                sys.exit(1)
+            text_dirs[kind] = path
 
         rows = questions(benchmark, data_path, limit=args.limit)
 
@@ -386,14 +386,10 @@ def _prepare_rows(args, provider, load_rows, out_dir, data_path):
         visual_by_uid: Dict[str, Optional[Tuple[str, Any]]] = {}
         for uid in sorted({r["video_uid"] for r in rows}):
             mem: Dict[str, Path] = {"caption": captions_dir / f"{uid}{args.caption_suffix}"}
-            if audio_dir is not None:
-                p = audio_dir / f"{uid}_audio.md"
-                if p.exists():
-                    mem["audio"] = p
-            if ocr_dir is not None:
-                p = ocr_dir / f"{uid}_ocr.md"
-                if p.exists():
-                    mem["ocr"] = p
+            for kind, directory in text_dirs.items():
+                path = directory / f"{uid}_{kind}.md"
+                if path.exists():
+                    mem[kind] = path
             mem_by_uid[uid] = mem
             visual_by_uid[uid] = (
                 ("clips", video_dir)
@@ -410,11 +406,7 @@ def _prepare_rows(args, provider, load_rows, out_dir, data_path):
             row["_cutoff_label"] = ""
             row["is_open_ended"] = False
 
-        mode_parts = ["caption"]
-        if audio_dir:
-            mode_parts.append("audio")
-        if ocr_dir:
-            mode_parts.append("ocr")
+        mode_parts = ["caption", *text_dirs]
         if video_dir:
             mode_parts.append("visual")
             if enable_localize:
@@ -708,7 +700,7 @@ def run_evaluation(provider, run_question, *, load_rows=load_benchmark_all,
     ap.add_argument("--video-dir", default=None,
                     help="Video clips dir (<dir>/<video_uid>/*.mp4). Enables visual memory.")
     ap.add_argument("--ocr-dir", default=None,
-                    help="OCR markdown dir (<video_uid>_ocr.md). Enables OCR memory.")
+                    help="Optional on-screen text (<video_uid>_ocr.md).")
     ap.add_argument("--audio-dir", default=None,
                     help="Audio markdown dir (<video_uid>_audio.md). Enables audio memory.")
     ap.add_argument("--video-filter", default=None,

@@ -71,7 +71,6 @@ run_benchmark() {
             memory+=(--captions-dir "$captions")
             if [[ -d $base/audio ]]; then memory+=(--audio-dir "$base/audio"); fi
             if [[ -d $base/clips ]]; then memory+=(--video-dir "$base/clips"); fi
-            if [[ $benchmark != m3benchrobot && -d $base/ocr ]]; then memory+=(--ocr-dir "$base/ocr"); fi
             ;;
     esac
 

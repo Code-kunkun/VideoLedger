@@ -10,7 +10,7 @@ This is the official repository for the paper:
 
 > **VideoLedger: Index-and-Revisit Memory for Long-Horizon Video Stream Understanding**
 
-VideoLedger evaluates Gemini, GPT and Qwen on ten video question-answering benchmarks. The default evaluation combines **caption + audio + video revisit**. The model searches timestamped visual descriptions and speech transcripts, then revisits the relevant source clips when it needs more detail. [OCR](#optional-ocr-extension) is an optional extension for reading on-screen text.
+VideoLedger evaluates Gemini, GPT and Qwen on ten video question-answering benchmarks. The default evaluation combines **caption + audio + vision**. The model searches timestamped visual descriptions and speech transcripts, then revisits the relevant source clips when it needs more detail. OCR is optional.
 
 ## Setup
 
@@ -42,19 +42,19 @@ For LongVideoBench, the default evaluation uses the following inputs under `data
 | --- | --- | --- |
 | Caption | `captions/<video_uid>_30sec.md` | `--captions-dir` |
 | Audio transcript | `audio/<video_uid>_audio.md` | `--audio-dir` |
-| Video revisit | `clips/<video_uid>/<video_uid>_clip_000.mp4` and subsequent clips | `--video-dir` |
+| Vision (video revisit) | `clips/<video_uid>/<video_uid>_clip_000.mp4` and subsequent clips | `--video-dir` |
 
-Check text coverage offline before calling a model. The batch launcher automatically includes OCR when it finds an `ocr/` directory on a supported benchmark. Pass `--no-ocr` to reproduce the default configuration with the downloaded snapshot.
+Check text coverage offline before calling a model.
 
 ```bash
-bash scripts/eval.sh gemini all --no-ocr --check-inputs
+bash scripts/eval.sh gemini all --check-inputs
 ```
 
-The counts show how many questions have at least one text entry in each category. For time-limited questions, only entries ending by the cutoff count. Audio coverage varies by video. With `--no-ocr`, expect `OCR=0`. See the [data card][huggingface] for coverage by benchmark. This check does not verify MP4 availability.
+The counts show how many questions have at least one text entry in each category. For time-limited questions, only entries ending by the cutoff count. Audio coverage varies by video. See the [data card][huggingface] for coverage by benchmark. This check does not verify MP4 availability.
 
 ## Run an evaluation
 
-Choose a model and run its command from the repository root. Each example evaluates the first LongVideoBench question with all three inputs. The Python entry points leave OCR off unless you pass `--ocr-dir`.
+Choose a model and run its command from the repository root. Each example evaluates the first LongVideoBench question with all three inputs.
 
 **Gemini**
 
@@ -148,7 +148,7 @@ python -m videoledger.generate --kind audio --provider qwen \
     --input work/wav --cache-dir work/asr --output-dir data/longvideobench/audio
 ```
 
-For offline conversion, `videoledger.preprocess markdown` accepts numbered caption or OCR text files, ASR JSON files, or one SRT file per video. It preserves the clip numbers when an entry is missing. A subtitle belongs to the interval in which the cue starts.
+For offline conversion, `videoledger.preprocess markdown` accepts numbered caption files, ASR JSON files, or one SRT file per video. It preserves the clip numbers when an entry is missing. A subtitle belongs to the interval in which the cue starts.
 
 ```bash
 python -m videoledger.preprocess markdown --kind captions \
@@ -163,35 +163,17 @@ EgoLife uses the original day-based clip boundaries. Its caption JSON contains `
 
 ## Batch presets
 
-The launcher runs four workers by default. It detects audio transcripts and local clips when present. Use `--no-ocr` to run the default **caption + audio + video revisit** configuration even when the dataset contains OCR files.
+The launcher uses caption memory and adds audio transcripts and local video clips when available. It runs four workers by default.
 
 When `captions_qwen/` is present, the Gemini preset uses it on Video-MME and the Qwen preset uses it on Video-MME, LVBench and VideoOdyssey. Other per-video runs use `captions/`. The single-video and per-identity benchmarks follow the table above.
 
 The Gemini preset selects `gemini-3.1-pro-preview` with high thinking and temperature 0.7. The GPT preset selects `gpt-5`, and the Qwen preset selects `Qwen/Qwen3.6-27B` with temperature 0.7. Additional CLI flags override the presets. Set `DATA_ROOT` and `OUTPUT_ROOT` to change the base directories. To compare alternative captions, pass `--captions-dir` and a separate `--output-dir`.
 
 ```bash
-bash Gemini_evaluation/scripts/eval.sh videomme --no-ocr --num-workers 2
-bash GPT_evaluation/scripts/eval.sh videomme --no-ocr --num-workers 2
-bash Qwen_evaluation/scripts/eval.sh videomme --no-ocr --num-workers 2
-bash scripts/eval.sh qwen all --no-ocr
-```
-
-## Optional OCR extension
-
-OCR adds searchable on-screen text, such as signs, subtitles and interface labels, alongside the three default inputs. The evaluators support OCR on `videomme`, `videoodyssey`, `lvbench`, `longvideobench` and `scalelong` when `ocr/<video_uid>_ocr.md` is available.
-
-For the [Python examples](#run-an-evaluation), add `--ocr-dir data/longvideobench/ocr` and choose a separate `--output-dir`. With the batch launcher, omit `--no-ocr` to use the benchmark’s `ocr/` directory. This example keeps the OCR run in its own output directory.
-
-```bash
-bash scripts/eval.sh gemini longvideobench \
-    --output-dir output/longvideobench-ocr --limit 1 --num-workers 1
-```
-
-If you need to generate OCR memory, run the Gemini OCR step on local clips.
-
-```bash
-python -m videoledger.generate --kind ocr --provider gemini \
-    --input data/longvideobench/clips --cache-dir work/ocr --output-dir data/longvideobench/ocr
+bash Gemini_evaluation/scripts/eval.sh videomme --num-workers 2
+bash GPT_evaluation/scripts/eval.sh videomme --num-workers 2
+bash Qwen_evaluation/scripts/eval.sh videomme --num-workers 2
+bash scripts/eval.sh qwen all
 ```
 
 ## Results

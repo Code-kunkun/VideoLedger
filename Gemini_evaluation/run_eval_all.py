@@ -16,6 +16,7 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
     __package__ = "Gemini_evaluation"
 
+from videoledger.memory import describe_text_memories, text_memory_hints
 from videoledger.storage import append_jsonl, retry_storage
 from .utils import get_client
 from videoledger.utils import index_to_letter, choices_letter_map
@@ -127,28 +128,6 @@ def _write_transcript(
 # System prompt builder (all benchmarks)
 # ============================================================
 
-# Per-memory system-prompt sections. `{fmt}` is the per-benchmark line-format
-# example filled in by build_system_instruction.
-_MEMORY_SECTIONS = {
-    "caption": (
-        "Caption Memory (text narration)\n"
-        "Dense narration describing the scene, one line per 30-second clip:\n"
-        "    {fmt} — narration.\n"
-    ),
-    "audio": (
-        "Audio Memory (speech/dialogue)\n"
-        "Speech transcription, one line per 30-second clip:\n"
-        "    {fmt} — dialogue / narration / subtitles.\n"
-    ),
-    "ocr": (
-        "OCR Memory (text in video frames)\n"
-        "Text recognized from video frames — signs, subtitles, UI text, "
-        "numbers, labels — one line per 30-second clip:\n"
-        "    {fmt} — recognized text.\n"
-    ),
-}
-
-
 def build_system_instruction(
     benchmark: str,
     identity: str,
@@ -200,22 +179,10 @@ def build_system_instruction(
         )
     parts.append("\n## Memory Systems Available\n\n")
 
-    n = 1
-    for mem in memories:
-        section = _MEMORY_SECTIONS[mem].format(fmt=fmt)
-        parts.append(f"### {n}. {section}")
-        fname = BASH_MEMORY_FILENAMES.get(mem, f"{mem}_memory.md")
-        parts.append(f"File in working directory: `{fname}`.\n")
-        if mem == "audio" and audio_has_speakers:
-            parts.append(
-                "Each line shows **who said what** with speaker names — "
-                "useful for person identification, exact quotes, and who was "
-                "present in a conversation.\n"
-            )
-        parts.append("\n")
-        n += 1
+    parts.append(describe_text_memories(memories, fmt, audio_has_speakers))
 
     if has_visual:
+        n = len(memories) + 1
         if is_ego and not is_robot:
             visual_block = (
                 f"### {n}. Visual Memory (video clips)\n"
@@ -239,7 +206,6 @@ def build_system_instruction(
                 "judiciously.\n"
             )
         parts.append(visual_block + "\n")
-        n += 1
 
     # -- How to access text memories --
     mem_fname_list = ", ".join(
@@ -279,21 +245,7 @@ def build_system_instruction(
         "relevant to the question, and chain them in any order. Common "
         "strengths:\n"
     )
-    if "caption" in memories:
-        parts.append(
-            "  - caption: fast probe for events, actions, objects.\n"
-        )
-    if "audio" in memories:
-        parts.append(
-            "  - audio: best for dialogue, narration, or spoken content — "
-            "go here directly when the question is audio-centric.\n"
-        )
-    if "ocr" in memories:
-        parts.append(
-            "  - ocr: best for text visible in frames (signs, subtitles, UI "
-            "text, numbers, labels) — go here directly when the question is "
-            "about on-screen text.\n"
-        )
+    parts.append(text_memory_hints(memories))
     if has_visual:
         parts.append(
             "  - visual_memory (30s clips): best for visual details (colors, "
