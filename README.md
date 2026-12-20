@@ -3,7 +3,7 @@
 [![Paper](https://img.shields.io/badge/Paper-B31B1B?style=for-the-badge&logo=arxiv&logoColor=white)][paper]
 [![Hugging Face Dataset](https://img.shields.io/badge/Hugging%20Face-Dataset-FFD21E?style=for-the-badge&logo=huggingface&logoColor=FFD21E)][huggingface]
 
-[paper]: #
+[paper]: https://arxiv.org/abs/2612.22519
 [huggingface]: https://huggingface.co/datasets/code-kunkun/VideoLedger_data
 
 This is the official repository for the paper:
@@ -214,3 +214,22 @@ python -m videoledger.viewer \
 ```
 
 Checkpoints, cutoff views and transcripts can contain questions, answers and retrieved memory text. Keep them in your local output directory.
+
+## Citation
+
+If you use VideoLedger in your research, please cite our paper.
+
+```bibtex
+@misc{liu2026videoledgerindexandrevisitmemorylonghorizon,
+  title = {VideoLedger: Index-and-Revisit Memory for
+           Long-Horizon Video Stream Understanding},
+  author = {Yikun Liu and Haicheng Wang and Fan Zhang and Zequn Yang
+            and Yuan Liu and Zhongyin Zhao and Le Tian and Xiao Zhou
+            and Jiangchao Yao and Yanfeng Wang and Weidi Xie},
+  year = {2026},
+  eprint = {2612.22519},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.CV},
+  url = {https://arxiv.org/abs/2612.22519}
+}
+```
